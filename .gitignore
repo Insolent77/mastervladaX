@@ -1,0 +1,4 @@
+private/
+dist/
+.openai/
+.env*

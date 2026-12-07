@@ -1,0 +1,84 @@
+﻿const PAGE = __PAGE__;
+const LOGIN = __LOGIN__;
+const MASK = atob(JSON.parse(PAGE.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]).cells);
+const SLOT = "canvas/v1";
+const SIZE = Math.ceil(MASK.length / 8);
+const baseHeaders = {'cache-control':'private, no-store','referrer-policy':'same-origin','x-content-type-options':'nosniff','x-frame-options':'DENY'};
+function reply(body,status=200,extra={}){return new Response(body,{status,headers:{...baseHeaders,...extra}})}
+function json(value,status=200){return reply(JSON.stringify(value),status,{'content-type':'application/json; charset=utf-8'})}
+function page(body,status=200){return reply(body,status,{'content-type':'text/html; charset=utf-8'})}
+function startState(){return {bits:btoa('\0'.repeat(SIZE)),clients:{},revision:0}}
+async function readObject(bucket,key){const obj=await bucket.get(key);return {value:obj?await obj.json():null,etag:obj?.etag}}
+async function writeObject(bucket,key,value,etag){
+ const onlyIf=etag?new Headers({'if-match':'"'+etag+'"'}):new Headers({'if-none-match':'*'});
+ return !!(await bucket.put(key,JSON.stringify(value),{onlyIf}))
+}
+async function allowAttempt(bucket){
+ const now=Date.now();
+ for(let n=0;n<6;n++){
+  const {value,etag}=await readObject(bucket,'auth/attempts');
+  const times=(value||[]).filter(t=>t>now-300000);if(times.length>=15)return false;
+  times.push(now);if(await writeObject(bucket,'auth/attempts',times,etag))return true
+ }return false
+}
+async function digest(v){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v))),b=>b.toString(16).padStart(2,'0')).join('')}
+async function session(req,env){
+ const m=(req.headers.get('cookie')||'').match(/(?:^|;\s*)__Host-vlada=([a-f0-9]{64})(?:;|$)/);if(!m)return false;
+ const s=await env.BUCKET.get('session/'+m[1]);if(!s)return false;
+ const data=await s.json();return Date.now()<data.until&&data.pin===await digest(env.CANVAS_PIN)
+}
+async function readLimited(req,limit){
+ const reader=req.body?.getReader();if(!reader)return '';
+ let count=0,result='';const decoder=new TextDecoder();
+ while(true){const {value,done}=await reader.read();if(done)break;count+=value.byteLength;if(count>limit){await reader.cancel();throw new RangeError()}result+=decoder.decode(value,{stream:true})}
+ return result+decoder.decode()
+}
+async function login(req,env){
+ if(!await allowAttempt(env.BUCKET))return page(LOGIN.replace('<!--message-->','Слишком много попыток. Попробуйте через пять минут.'),429);
+ const submitted=new URLSearchParams(await readLimited(req,512)).get('pin');
+ if(submitted!==env.CANVAS_PIN)return page(LOGIN.replace('<!--message-->','Проверьте код и попробуйте ещё раз.'),401);
+ const token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+ const age=60*60*24*60;
+ await env.BUCKET.put('session/'+token,JSON.stringify({until:Date.now()+age*1000,pin:await digest(env.CANVAS_PIN)}));
+ return reply(null,303,{location:'/', 'set-cookie':'__Host-vlada='+token+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax'})
+}
+async function sync(req,env){
+ const payload=JSON.parse(await readLimited(req,900000));
+ const {device,rows}=payload;
+ if(typeof device!=='string'||!/^[a-f0-9-]{36}$/.test(device)||!Array.isArray(rows)||rows.length>48)return json({error:'format'},400);
+ let last=0,count=0;
+ for(const row of rows){
+  if(!row||!Number.isSafeInteger(row.seq)||row.seq<=last||!Array.isArray(row.ops)||!row.ops.length)return json({error:'sequence'},400);
+  last=row.seq;count+=row.ops.length;if(count>105000)return json({error:'limit'},413);
+  for(const v of row.ops){const i=Math.abs(v)-1;if(!Number.isInteger(v)||i<0||i>=MASK.length||MASK.charCodeAt(i)===255)return json({error:'cell'},400)}
+ }
+ for(let retry=0;retry<7;retry++){
+  const {value,etag}=await readObject(env.BUCKET,SLOT),state=value||startState();
+  const ack=state.clients[device]||0;
+  if(!rows.length||last<=ack)return json({bits:state.bits,revision:state.revision,ack});
+  const bits=Uint8Array.from(atob(state.bits),c=>c.charCodeAt(0));
+  for(const row of rows)if(row.seq>ack)for(const v of row.ops){
+    const i=Math.abs(v)-1,b=1<<(i%8);if(v>0)bits[i>>3]|=b;else bits[i>>3]&=~b
+  }
+  state.bits=btoa(String.fromCharCode(...bits));state.clients[device]=last;state.revision++;
+  if(await writeObject(env.BUCKET,SLOT,state,etag))return json({bits:state.bits,ack:last,revision:state.revision})
+ }
+ return json({error:'busy'},503)
+}
+export default {async fetch(req,env){
+ try{
+  if(!env.CANVAS_PIN||!env.BUCKET)return reply('Хранилище временно недоступно.',503);
+  const url=new URL(req.url);
+  if(req.method==='POST'&&req.headers.get('origin')!==url.origin)return reply('',403);
+  if(url.pathname==='/login'&&req.method==='POST')return await login(req,env);
+  if(url.pathname==='/'&&req.method==='GET'){
+    return page(await session(req,env)?PAGE:LOGIN)
+  }
+  if(url.pathname==='/api/sync'&&req.method==='POST'){
+    if(!await session(req,env))return json({error:'login'},401);
+    return await sync(req,env)
+  }
+  return reply('',404)
+ }catch(e){if(e instanceof SyntaxError)return json({error:'format'},400);if(e instanceof RangeError)return json({error:'too large'},413);return json({error:'temporarily unavailable'},503)}
+}};
+

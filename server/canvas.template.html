@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#183c38"><title>Зимний замок · Мастерская Влады</title>
+<style>
+*{box-sizing:border-box} :root{font:16px/1.45 "Segoe UI",Arial,sans-serif;color:#243530;background:#f6f5f0;--green:#204e45;--line:#d5d9cf;--muted:#52635b}
+body{margin:0}button,input,summary{font:inherit}button,summary{cursor:pointer}button{border:1px solid var(--line);border-radius:8px;color:inherit;background:#fff;min-height:36px;padding:5px 11px}button:hover,summary:hover{background:#edf1e9}button:focus-visible,summary:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid #bc812b;outline-offset:2px}button:disabled{opacity:.38;cursor:default}button.active,button[aria-pressed=true]:not(.floss){background:var(--green);color:white;border-color:var(--green)}button svg,summary svg{width:18px;height:18px;vertical-align:-4px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}header{background:#1b3d37;color:#f7f5ea;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(15px,3vw,48px);gap:10px}.brand{display:flex;align-items:center;gap:12px;font-weight:600;letter-spacing:.015em}.stamp{color:#e2c894;width:28px;height:28px}details{position:relative}summary{display:flex;align-items:center;gap:7px;list-style:none;padding:6px 10px;border-radius:6px}summary::-webkit-details-marker{display:none}header summary{color:#eff1e9;font-size:14px}header summary:hover{background:#2a4c46}.menu{position:absolute;right:0;top:calc(100% + 9px);display:grid;gap:5px;border:1px solid var(--line);border-radius:12px;background:white;padding:8px;z-index:5;box-shadow:0 6px 28px #17291d25;min-width:195px}.menu button{text-align:left;color:#253831;border:0}
+main{max-width:1800px;margin:auto;padding:20px clamp(12px,2.7vw,46px) 20px}.intro{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-bottom:16px}.intro h1,h2{margin:0}.intro h1{font:500 clamp(31px,3.3vw,49px)/1.12 Georgia,serif;letter-spacing:-.04em;color:#203a32}.meta{margin:6px 0 0;color:var(--muted);font-size:14px}.progress{min-width:210px;width:min(28vw,330px)}.progress div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px}.progress b{font-size:17px}.bar{height:6px;border-radius:12px;background:#d9ded3;margin:7px 0}.bar span{display:block;background:var(--green);height:100%;border-radius:inherit}.progress small{display:block;font-size:13px;color:var(--muted)}.columns{display:grid;grid-template-columns:minmax(0,1fr) clamp(242px,24vw,310px);gap:16px;align-items:stretch}.board,.sidebar{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden}.board{display:flex;flex-direction:column;min-width:0}.toolbar,.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 13px}.toolbar{border-bottom:1px solid var(--line);justify-content:space-between}.tools,.zoom{display:flex;align-items:center;gap:4px}.tools button,.zoom button{font-size:14px}.iconbtn{width:36px;padding:3px}.scale{min-width:45px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}.stage{height:clamp(340px,calc(100dvh - 286px),950px);min-height:0;position:relative;background:#eff1ea;flex:1 1 auto}.stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;cursor:crosshair}.status{border-top:1px solid var(--line);font-size:13px;color:var(--muted);justify-content:space-between;min-height:38px}.status output{font-variant-numeric:tabular-nums}.sidebar{display:flex;flex-direction:column;min-height:0;height:100%;position:relative}.sidehead{padding:16px 16px 12px;border-bottom:1px solid var(--line)}.sidehead h2{font:500 24px/1.2 Georgia,serif;letter-spacing:-.035em}.toprow{display:flex;align-items:center;justify-content:space-between;gap:4px}.toprow span{font-size:13px;color:var(--muted)}.find{width:100%;margin-top:11px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:14px;background:#fbfcf8;color:inherit}.palwrap{flex:1;min-height:0;position:relative}.pal{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;padding:5px 7px}.floss{display:grid;align-items:center;grid-template-columns:37px minmax(0,1fr) auto;gap:10px;text-align:left;width:100%;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 7px;min-height:47px}.floss[aria-pressed=true]{background:#e2eee5;border-color:#94b4a1}.swatch{width:33px;height:33px;display:grid;place-items:center;border:1px solid #0002;border-radius:7px;font:19px/1 'Segoe UI Symbol','Arial',sans-serif}.floss strong{display:block;font-size:14px}.floss small{display:block;font-size:13px;line-height:1.28;color:var(--muted)}.amount{font-size:12px;color:#4f6257;font-variant-numeric:tabular-nums}.sidefoot{padding:10px 14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:7px;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}.sidefoot button{font-size:13px;min-height:31px}.note{font-size:13px;color:var(--muted);margin:10px 1px 0}.alert{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:9;background:#213e36;color:white;border-radius:8px;padding:9px 14px;max-width:94vw}.alert:empty{display:none}.over{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}.over input{accent-color:var(--green)}[hidden]{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.empty{padding:10px;font-size:14px}.toolbar button[title]{white-space:nowrap}
+@media(min-width:1500px){.stage{min-height:550px}}@media(max-width:970px){.toolbar{gap:6px}.long{display:none}.columns{grid-template-columns:minmax(0,1fr) 230px}.stage{height:clamp(360px,calc(100dvh - 290px),850px)}}@media(max-width:700px){header{padding:9px 13px}.brand{font-size:15px}main{padding-top:14px}.intro{align-items:flex-start;gap:8px}.intro h1{font-size:31px}.meta{font-size:12px}.progress{width:34%;min-width:99px}.progress div{font-size:12px}.progress b{font-size:14px}.progress small{font-size:11px}.columns{grid-template-columns:1fr;gap:10px}.stage{height:clamp(330px,58dvh,700px)}.toolbar,.status{padding:7px 8px}.status{min-height:34px}.sidebar{height:300px}.sidehead{padding:10px 13px}.sidehead h2{font-size:21px}.sidefoot{padding:6px 12px}.find{margin-top:5px}.pal{display:grid;grid-template-columns:1fr 1fr;align-content:start}.floss{grid-template-columns:29px 1fr;gap:5px;align-items:center}.floss .amount{display:none}.swatch{width:27px;height:27px}.sidehead .toprow{align-items:center}}@media(max-width:400px){.toolbar{gap:2px}.tools,.zoom{gap:2px}.iconbtn{width:31px}.tools button{padding:4px 7px}.scale{min-width:36px}.status{font-size:12px}}
+.quadshade{position:absolute;inset:0;background:#16302829;z-index:2}.quadgrid{position:absolute;display:grid;grid-template:1fr 1fr / 1fr 1fr}.quadgrid button{border:1.5px dashed #fff;border-radius:4px;background:#1f413733;color:white;display:grid;place-items:center;min-height:0}.quadgrid button:hover,.quadgrid button:focus-visible{background:#75c39bad;outline:3px solid #fff;outline-offset:-4px}.quadgrid b{background:#183c38ed;border:1px solid #ffffff99;padding:5px 12px;border-radius:20px;font-size:16px}.quadgrid button:hover b{background:#133a29}.zoom{flex-wrap:wrap}
+</style></head>
+<body><header><div class="brand"><svg class="stamp" viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="m3 8 6 6m0-6-6 6m9-12 6 6m0-6-6 6m9 0 6 6m0-6-6 6m-9 0 6 6m0-6-6 6m-9 0 6 6m0-6-6 6m18-6 6 6m0-6-6 6"/></g></svg>Мастерская Влады</div><details id="copies"><summary>Резервная копия</summary><div class="menu"><button id="backup">Скачать отметки</button><button id="restore">Загрузить отметки</button></div></details><input hidden type="file" id="file" accept=".json,application/json"></header>
+<main><div class="intro"><div><h1>Зимний замок</h1><p class="meta">216 × 216 клеток · 28 ct · Ø 19,6 см</p></div><div class="progress"><div><span>Вышито</span><b id="pct">0 %</b></div><div class="bar"><span id="bar"></span></div><small id="count"></small></div></div>
+<div class="columns"><section class="board" aria-label="Интерактивная схема"><div class="toolbar"><div class="tools">
+<button id="mark" aria-label="Отмечать крестики" title="Отмечать крестики" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m5 17 10-10 3 3L8 20l-4 1zM14 8l3 3m-1-5 2-2 3 3-2 2"/></svg><span class="long"> Отмечать</span></button>
+<button id="hand" aria-label="Перемещать схему" title="Перемещать схему" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7q0 7-7 7-4 0-6-3l-4-5q0-3 3-2z"/></svg></button>
+<button id="undo" class="iconbtn" title="Отменить (Ctrl+Z)" aria-label="Отменить"><svg viewBox="0 0 24 24"><path d="m9 5-6 6 6 6M4 11h10q6 0 6 7"/></svg></button><button id="redo" class="iconbtn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить"><svg viewBox="0 0 24 24"><path d="m15 5 6 6-6 6m5-6H10q-6 0-6 7"/></svg></button></div>
+<div class="zoom"><button id="split" aria-expanded="false" aria-controls="quadlayer">Разделить</button><button id="minus" class="iconbtn" aria-label="Отдалить" title="Отдалить">−</button><output id="scale" class="scale"></output><button id="plus" class="iconbtn" aria-label="Приблизить" title="Приблизить">+</button><button id="fit" title="Показать весь круг">Весь круг</button></div></div>
+<div class="stage"><canvas id="canvas" tabindex="0" aria-label="Схема вышивки. Стрелки выбирают клетку; пробел отмечает её. Плюс и минус меняют масштаб."></canvas><div class="quadshade" id="quadlayer" hidden><div class="quadgrid" role="group" aria-label="Выберите четверть полотна">
+<button aria-label="Левая верхняя четверть"><b>ЛВ</b></button><button aria-label="Правая верхняя четверть"><b>ПВ</b></button><button aria-label="Левая нижняя четверть"><b>ЛН</b></button><button aria-label="Правая нижняя четверть"><b>ПН</b></button>
+</div></div></div>
+<div class="status"><output id="coord">Вся схема</output><span id="saveState" role="status">Отметок пока нет</span><label class="over"><input id="lines" type="checkbox" checked>Значки DMC</label></div></section>
+<aside class="sidebar"><div class="sidehead"><div class="toprow"><h2>Палитра DMC</h2><span>40 цветов · остаток</span></div><input class="find" id="search" type="search" aria-label="Найти цвет или номер DMC" placeholder="Найти цвет или номер"></div><div class="palwrap"><div class="pal" id="palette"></div></div><div class="sidefoot"><span id="focusText">Нажмите цвет для подсветки</span><button hidden id="clear">Все цвета</button></div></aside></div>
+<p class="note" id="help"></p><div id="alert" class="alert" role="status"></div></main>
+<script id="data" type="application/json">__PRIVATE_CHART__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const design=JSON.parse($('data').textContent), N=design.size, pal=design.palette;
+const cells=Uint8Array.from(atob(design.cells),c=>c.charCodeAt(0));
+const blank=255, total=pal.reduce((s,p)=>s+p.count,0);
+const canvas=$('canvas'), ctx=canvas.getContext('2d');
+const key='vlada.winter-castle.216.full-cross.v1', viewKey=key+'.view';
+const marks=new Uint8Array(cells.length), perColor=new Uint32Array(pal.length);
+let completed=0, focus=-1, mode='mark', cursor=null, space=false, blocked=false;
+let W=0,H=0,dpr=1,cx=N/2,cy=N/2,z=1,min=1,max=58,frame=0;
+let quarter=-1, selecting=false;
+const quarterNames=['Левая верхняя','Правая верхняя','Левая нижняя','Правая нижняя'];
+function bounds(){const span=quarter<0?N:N/2;return {x:quarter<0?0:quarter%2*span,y:quarter<0?0:Math.floor(quarter/2)*span,span}}
+let dragging=null, transaction=null, lastCell=null, touchGesture=null;
+const undoStack=[],redoStack=[],pointers=new Map();
+const fmt=n=>n.toLocaleString('ru-RU');
+const notify=t=>{ $('alert').textContent=t;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('alert').textContent='',3600) };
+const pendingMarks=new Map();
+function failSave(){blocked=true;$('saveState').textContent='Не удалось сохранить на устройстве';updateHelp();notify('Автосохранение недоступно. Скачайте резервную копию отметок.')}
+const read=()=>{try{return localStorage.getItem(key)}catch{failSave();return null}};
+function pack(bits){const b=new Uint8Array(Math.ceil(bits.length/8));for(let i=0;i<bits.length;i++) if(bits[i]) b[i>>3]|=1<<(i%8);return btoa(String.fromCharCode(...b))}
+function unpack(s){
+ if(typeof s!=='string')throw Error('format');
+ const b=atob(s);if(b.length!==Math.ceil(cells.length/8))throw Error('length');
+ const a=new Uint8Array(cells.length);
+ for(let i=0;i<a.length;i++){a[i]=(b.charCodeAt(i>>3)>>(i%8))&1;if(a[i]&&cells[i]===blank)throw Error('mask')}
+ return a
+}
+function replaceMarks(a){marks.set(a);completed=0;perColor.fill(0);for(let i=0;i<a.length;i++)if(a[i]){completed++;perColor[cells[i]]++} dirty=true;refresh()}
+function persist(changes=[]){
+ for(const [i,,v] of changes)pendingMarks.set(i,v);
+ if(!pendingMarks.size)return;
+ try{
+   const current=localStorage.getItem(key), merged=current?unpack(current):new Uint8Array(cells.length);
+   for(const [i,v] of pendingMarks)merged[i]=v;
+   localStorage.setItem(key,pack(merged));
+   pendingMarks.clear();blocked=false;
+   $('saveState').textContent='Отметки сохранены на устройстве';
+   replaceMarks(merged);updateHelp()
+ }catch{failSave()}
+}
+let dirty=true;
+const saved=read();if(saved){try{marks.set(unpack(saved));for(let i=0;i<marks.length;i++)if(marks[i]){completed++;perColor[cells[i]]++}
+ $('saveState').textContent='Отметки восстановлены с устройства'
+}catch{failSave()}}
+let view=null;try{view=JSON.parse(localStorage.getItem(viewKey))}catch{}
+function saveView(){try{localStorage.setItem(viewKey,JSON.stringify({cx,cy,quarter,ratio:z/min,symbols:$('lines').checked}))}catch{}}
+if(view&&Number.isInteger(view.quarter)&&view.quarter>=0&&view.quarter<=3)quarter=view.quarter;
+if(view&&typeof view.symbols==='boolean')$('lines').checked=view.symbols;
+function change(i,v){if(marks[i]===v)return;const d=v?1:-1;marks[i]=v;completed+=d;perColor[cells[i]]+=d;dirty=true}
+function changeBatch(list,reverse=false){for(const [i,old,v] of list)change(i,reverse?old:v);persist(list.map(([i,old,v])=>[i,old,reverse?old:v]));refresh()}
+function finishStroke(){if(!transaction)return;const changes=[...transaction.values()];transaction=null;lastCell=null;if(changes.length){undoStack.push(changes);if(undoStack.length>120)undoStack.shift();redoStack.length=0;persist(changes);refresh()}}
+function doUndo(reverse){finishStroke();const a=reverse?redoStack:undoStack,b=reverse?undoStack:redoStack;const group=a.pop();if(!group)return;changeBatch(group,!reverse);b.push(group);refresh()}
+function updateHelp(){
+ if(selecting){$('help').textContent='Выберите подсвеченную четверть прямо на полотне.';return}
+ $('help').textContent=blocked?'Автосохранение недоступно. Сохраните отметки через меню «Резервная копия».':(z<9?'Нажмите на участок, чтобы приблизить его. ':'Щелчок ставит или снимает отметку. ')+(mode==='hand'?'Перетаскивайте схему мышью. ':'Ведите по клеткам, чтобы отметить ряд. ')+'Колесо меняет масштаб. Отметки сохраняются в этом браузере.'
+}
+function paletteRefresh(){
+ const q=$('search').value.trim().toLocaleLowerCase('ru');let found=0;
+ for(const btn of $('palette').querySelectorAll('button')){
+  const i=+btn.dataset.i,p=pal[i];btn.hidden=!(p.code+' '+p.name).toLocaleLowerCase('ru').includes(q);if(!btn.hidden)found++;
+  btn.setAttribute('aria-pressed',String(i===focus));btn.querySelector('.amount').textContent=fmt(p.count-perColor[i]);btn.title=p.name+' · осталось '+fmt(p.count-perColor[i])+' из '+fmt(p.count)
+ }
+ $('empty').hidden=found!==0;$('clear').hidden=focus<0;$('focusText').textContent=focus<0?'Нажмите цвет для подсветки':'Подсвечен DMC '+pal[focus].code
+}
+function selectColor(i){focus=i;dirty=true;paletteRefresh();requestDraw()}
+for(const i of [...pal.keys()].sort((a,b)=>pal[a].code.localeCompare(pal[b].code,'en',{numeric:true}))){
+ const p=pal[i],btn=document.createElement('button');btn.className='floss';btn.dataset.i=i;
+ btn.innerHTML='<span class="swatch"></span><span><strong></strong><small></small></span><span class="amount"></span>';
+ const sw=btn.firstChild;sw.textContent=p.symbol;sw.style.background='rgb('+p.rgb+')';sw.style.color=p.rgb[0]*.299+p.rgb[1]*.587+p.rgb[2]*.114>152?'#14261f':'#fff';
+ btn.querySelector('strong').textContent='DMC '+p.code;btn.querySelector('small').textContent=p.name;btn.onclick=()=>selectColor(focus===i?-1:i);$('palette').append(btn)
+}
+const none=document.createElement('div');none.id='empty';none.className='empty';none.textContent='Такого цвета в схеме нет.';$('palette').append(none);
+$('clear').onclick=()=>selectColor(-1);$('search').oninput=paletteRefresh;
+function refresh(){
+ const pct=(100*completed/total).toLocaleString('ru-RU',{maximumFractionDigits:2});$('pct').textContent=pct+' %';$('count').textContent=fmt(completed)+' из '+fmt(total)+' крестиков';$('bar').style.width=100*completed/total+'%';
+ $('undo').disabled=!undoStack.length;$('redo').disabled=!redoStack.length;paletteRefresh();requestDraw()
+}
+const mini=document.createElement('canvas');mini.width=mini.height=N;const mc=mini.getContext('2d');
+function rebuild(){
+ const id=mc.createImageData(N,N);for(let i=0;i<cells.length;i++){
+   const k=cells[i];if(k===blank)continue;const off=i*4;
+   const rgb=marks[i]?[48,158,115]:pal[k].rgb;
+   for(let c=0;c<3;c++)id.data[off+c]=focus>=0&&focus!==k?rgb[c]*.18+245*.82:rgb[c];
+   id.data[off+3]=255
+ }mc.putImageData(id,0,0);dirty=false
+}
+const left=()=>W/2-cx*z,topY=()=>H/2-cy*z;
+const clamp=(v,a,b)=>Math.max(a,Math.min(v,b));
+function constrain(){const {x,y,span}=bounds(),pad=22;const dx=Math.max(0,(span*z-W+2*pad)/2/z),dy=Math.max(0,(span*z-H+2*pad)/2/z);cx=clamp(cx,x+span/2-dx,x+span/2+dx);cy=clamp(cy,y+span/2-dy,y+span/2+dy)}
+function chooseQuarter(q){
+ finishStroke();quarter=q;selecting=false;$('quadlayer').hidden=true;$('split').setAttribute('aria-expanded','false');
+ const {x,y,span}=bounds();cx=x+span/2;cy=y+span/2;min=Math.min(W-44,H-44)/span;z=min;cursor=null;viewChanged()
+}
+function fit(){chooseQuarter(-1)}
+function positionPicker(){const grid=$('quadlayer').firstElementChild;Object.assign(grid.style,{left:left()+'px',top:topY()+'px',width:(N*z)+'px',height:(N*z)+'px'})}
+$('split').onclick=()=>{if(selecting){fit();return}fit();selecting=true;$('quadlayer').hidden=false;$('split').setAttribute('aria-expanded','true');positionPicker();updateHelp();$('quadlayer').querySelector('button').focus({preventScroll:true})};
+Array.from($('quadlayer').querySelectorAll('button')).forEach((btn,i)=>btn.onclick=()=>{chooseQuarter(i);canvas.focus({preventScroll:true})});
+document.addEventListener('keydown',e=>{if(selecting&&e.key==='Escape'){fit();$('split').focus()}});
+
+function viewChanged(){constrain();$('scale').textContent=Math.round(z/min*100)+'%';$('minus').disabled=z<=min+.01;$('plus').disabled=z>=max-.01;canvas.style.cursor=mode==='hand'||space?'grab':z<9?'zoom-in':'crosshair';updateHelp();requestDraw();saveView()}
+function zoomTo(value,x=W/2,y=H/2){if(selecting)fit();const gx=(x-left())/z,gy=(y-topY())/z;z=clamp(value,min,max);cx=gx-(x-W/2)/z;cy=gy-(y-H/2)/z;viewChanged()}
+function resize(){
+ const box=canvas.getBoundingClientRect();const ratio=W?z/min:view&&Number.isFinite(view.ratio)?view.ratio:1;
+ W=box.width;H=box.height;if(!W||!H)return;dpr=Math.min(window.devicePixelRatio||1,3);
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ min=Math.min(W-44,H-44)/bounds().span;z=clamp(ratio*min,min,max);
+ if(view&&Number.isFinite(view.cx)&&Number.isFinite(view.cy)){cx=view.cx;cy=view.cy}view=null;viewChanged();if(selecting)positionPicker()
+}
+function requestDraw(){if(!frame)frame=requestAnimationFrame(draw)}
+function draw(){
+ frame=0;if(!W||!H)return;if(dirty)rebuild();
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const ox=left(),oy=topY(),radius=N*z/2;
+ ctx.fillStyle='#eff1ea';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#d2d9cb';for(let j=8;j<H;j+=16)for(let i=8;i<W;i+=16)ctx.fillRect(i,j,1,1);
+ const {x:beginX,y:beginY,span}=bounds(),endX=beginX+span,endY=beginY+span;
+ ctx.save();ctx.beginPath();ctx.rect(ox+beginX*z,oy+beginY*z,span*z,span*z);ctx.clip();
+ ctx.beginPath();ctx.arc(ox+radius,oy+radius,radius+1,0,Math.PI*2);ctx.fillStyle='#f8f6ef';ctx.fill();ctx.strokeStyle='#c9bfaa';ctx.lineWidth=1;ctx.stroke();
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(mini,ox,oy,N*z,N*z);
+ ctx.restore();
+ const x0=clamp(Math.floor(-ox/z),beginX,endX),y0=clamp(Math.floor(-oy/z),beginY,endY),x1=clamp(Math.ceil((W-ox)/z),beginX,endX),y1=clamp(Math.ceil((H-oy)/z),beginY,endY);
+ if(z>=8){
+  ctx.fillStyle='rgba(255,255,255,.27)';ctx.fillRect(ox+x0*z,oy+y0*z,(x1-x0)*z,(y1-y0)*z);
+  for(let weight=0;weight<2;weight++){ctx.beginPath();for(let x=x0;x<=x1;x++)if(+(x%10===0)===weight){ctx.moveTo(ox+x*z,oy+y0*z);ctx.lineTo(ox+x*z,oy+y1*z)}for(let y=y0;y<=y1;y++)if(+(y%10===0)===weight){ctx.moveTo(ox+x0*z,oy+y*z);ctx.lineTo(ox+x1*z,oy+y*z)}ctx.strokeStyle=weight?'rgba(26,46,36,.58)':'rgba(26,46,36,.20)';ctx.lineWidth=weight?1.1:.6;ctx.stroke()}
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=Math.min(z*.7,31)+'px "Segoe UI Symbol",Arial,sans-serif';
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*N+x,k=cells[i];if(k===blank||(focus>=0&&focus!==k))continue;
+    const px=ox+(x+.5)*z,py=oy+(y+.52)*z;
+    if(marks[i]){ctx.strokeStyle='#063c2a';ctx.lineWidth=Math.max(1.3,z*.09);ctx.beginPath();ctx.moveTo(px-z*.25,py);ctx.lineTo(px-z*.07,py+z*.17);ctx.lineTo(px+z*.25,py-z*.20);ctx.stroke()}
+    else if(z>=11&&$('lines').checked){const col=pal[k].rgb;ctx.fillStyle=.299*col[0]+.587*col[1]+.114*col[2]>122?'#17271e':'#fff';ctx.fillText(pal[k].symbol,px,py)}
+  }
+  ctx.fillStyle='#f8f9f2';ctx.fillRect(0,0,W,17);ctx.fillRect(0,0,23,H);ctx.fillStyle='#4c6057';ctx.font='11px "Segoe UI",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let x=x0;x<x1;x++)if((x+1)%10===0)ctx.fillText(String(x+1),ox+(x+.5)*z,9);
+  for(let y=y0;y<y1;y++)if((y+1)%10===0)ctx.fillText(String(y+1),11,oy+(y+.5)*z);
+  if(cursor&&cells[cursor.y*N+cursor.x]!==blank){const xx=ox+cursor.x*z,yy=oy+cursor.y*z;ctx.strokeStyle='#202e26';ctx.lineWidth=2.7;ctx.strokeRect(xx+1,yy+1,z-2,z-2);ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.strokeRect(xx+1,yy+1,z-2,z-2)}
+ }
+ const k=cursor?cells[cursor.y*N+cursor.x]:blank;
+ $('coord').textContent=k===blank?(quarter>=0?quarterNames[quarter]+' четверть':z<9?'Вся схема':'Схема 216 × 216'):'Ряд '+(cursor.y+1)+' · Столбец '+(cursor.x+1)+' · DMC '+pal[k].code+(marks[cursor.y*N+cursor.x]?' · готово':'')
+}
+function point(e){const b=canvas.getBoundingClientRect();return {x:e.clientX-b.left,y:e.clientY-b.top}}
+function cellAt(p){if(z>=8&&(p.x<23||p.y<17))return null;const x=Math.floor((p.x-left())/z),y=Math.floor((p.y-topY())/z);const b=bounds();return x>=b.x&&y>=b.y&&x<b.x+b.span&&y<b.y+b.span?{x,y}:null}
+function valid(a){return a&&cells[a.y*N+a.x]!==blank&&(focus<0||cells[a.y*N+a.x]===focus)}
+function put(a){if(!valid(a))return;const i=a.y*N+a.x;if(transaction.has(i)||marks[i]===dragging.value)return;if(!transaction.size)$('saveState').textContent='Есть несохранённые отметки';transaction.set(i,[i,marks[i],dragging.value]);change(i,dragging.value)}
+function brush(a){if(!a){lastCell=null;return}const b=lastCell||a,steps=Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));for(let n=0;n<=steps;n++){const f=steps?n/steps:1;put({x:Math.round(b.x+f*(a.x-b.x)),y:Math.round(b.y+f*(a.y-b.y))})}lastCell=a;requestDraw()}
+function startMark(a){if(!valid(a))return;transaction=new Map;dragging.value=1-marks[a.y*N+a.x];brush(a)}
+function focusAt(p){const a=cellAt(p);if(!a||cells[a.y*N+a.x]===blank)return;cx=a.x+.5;cy=a.y+.5;z=Math.min(24,max);cursor=a;viewChanged()}
+function pair(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}
+canvas.addEventListener('pointerdown',e=>{
+ if(e.button>1)return;
+ canvas.focus({preventScroll:true});const p=point(e);pointers.set(e.pointerId,p);canvas.setPointerCapture(e.pointerId);
+ if(pointers.size>=2){finishStroke();dragging=null;const a=pair();touchGesture={...a,z,gx:(a.x-left())/z,gy:(a.y-topY())/z};return}
+ const a=cellAt(p);cursor=a;const kind=mode==='hand'||space||e.button===1?'pan':e.pointerType==='touch'?'tap':z<9?'zoom':'paint';
+ dragging={kind,id:e.pointerId,first:p,last:p};
+ if(kind==='paint')startMark(a);if(kind==='pan')canvas.style.cursor='grabbing';requestDraw()
+});
+canvas.addEventListener('pointermove',e=>{
+ const p=point(e);if(pointers.has(e.pointerId))pointers.set(e.pointerId,p);
+ if(touchGesture&&pointers.size>=2){const a=pair(),g=touchGesture;z=clamp(g.z*a.d/Math.max(1,g.d),min,max);cx=g.gx-(a.x-W/2)/z;cy=g.gy-(a.y-H/2)/z;viewChanged();return}
+ cursor=cellAt(p);if(!dragging||e.pointerId!==dragging.id){requestDraw();return}
+ if(dragging.kind==='tap'&&Math.hypot(p.x-dragging.first.x,p.y-dragging.first.y)>5)dragging.kind='pan';
+ if(dragging.kind==='pan'){cx-=(p.x-dragging.last.x)/z;cy-=(p.y-dragging.last.y)/z;viewChanged();canvas.style.cursor='grabbing'}
+ else if(dragging.kind==='paint'&&transaction)brush(cursor);
+ dragging.last=p;requestDraw()
+});
+function end(e,cancel){
+ if(!pointers.has(e.pointerId))return;const p=point(e);pointers.delete(e.pointerId);
+ if(touchGesture){if(pointers.size<2){touchGesture=null;dragging=null}return}
+ if(!dragging||dragging.id!==e.pointerId)return;
+ if(!cancel){if(dragging.kind==='zoom'||(dragging.kind==='tap'&&z<9))focusAt(p);else if(dragging.kind==='tap')startMark(cellAt(p))}
+ finishStroke();dragging=null;viewChanged();refresh()
+}
+canvas.onpointerup=e=>end(e,false);canvas.onpointercancel=e=>end(e,true);canvas.onlostpointercapture=e=>end(e,true);
+canvas.onpointerleave=()=>{if(!dragging){cursor=null;requestDraw()}};
+canvas.addEventListener('wheel',e=>{e.preventDefault();if(dragging)return;const p=point(e),value=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?H:1);zoomTo(z*Math.exp(-clamp(value,-450,450)*.0023),p.x,p.y)},{passive:false});
+function setMode(m){finishStroke();mode=m;$('mark').setAttribute('aria-pressed',String(m==='mark'));$('hand').setAttribute('aria-pressed',String(m==='hand'));viewChanged()}
+$('mark').onclick=()=>setMode('mark');$('hand').onclick=()=>setMode('hand');$('undo').onclick=()=>doUndo(false);$('redo').onclick=()=>doUndo(true);
+$('minus').onclick=()=>zoomTo(z/1.6);$('plus').onclick=()=>zoomTo(z*1.6);$('fit').onclick=fit;$('lines').onchange=()=>{saveView();requestDraw()};
+canvas.addEventListener('keydown',e=>{
+ if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();const p=cursor||{x:Math.floor(cx),y:Math.floor(cy)};
+ const b=bounds(),x=clamp(p.x+(e.key==='ArrowRight')-(e.key==='ArrowLeft'),b.x,b.x+b.span-1),y=clamp(p.y+(e.key==='ArrowDown')-(e.key==='ArrowUp'),b.y,b.y+b.span-1);
+ cursor={x,y};if(z<10)z=22;if(left()+x*z<28||left()+(x+1)*z>W||topY()+y*z<22||topY()+(y+1)*z>H){cx=x+.5;cy=y+.5}viewChanged()
+ }else if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat&&valid(cursor)){dragging={kind:'key'};startMark(cursor);finishStroke();dragging=null;refresh()}}
+ else if(e.key==='+'||e.key==='=')zoomTo(z*1.6);else if(e.key==='-')zoomTo(z/1.6)
+});
+document.addEventListener('keydown',e=>{if(e.target instanceof HTMLInputElement)return;if((e.ctrlKey||e.metaKey)&&['z','y'].includes(e.key.toLowerCase())){e.preventDefault();doUndo(e.shiftKey||e.key.toLowerCase()==='y')}if(e.key==='Escape'){selectColor(-1);$('copies').open=false}});
+$('backup').onclick=()=>{finishStroke();const json=JSON.stringify({pattern:key,stitches:pack(marks)});const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='Влада — Зимний замок — отметки.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);$('copies').open=false};
+$('restore').onclick=()=>{$('copies').open=false;$('file').click()};
+$('file').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>30000)throw Error();const v=JSON.parse(await file.text());if(v.pattern!==key)throw Error();const a=unpack(v.stitches),changes=[];for(let i=0;i<a.length;i++)if(a[i]&&!marks[i])changes.push([i,0,1]);if(changes.length){undoStack.push(changes);redoStack.length=0;changeBatch(changes)}notify('Добавлено отметок: '+fmt(changes.length))}catch{notify('Выберите резервную копию этой схемы в формате JSON.')}finally{e.target.value=''}};
+document.addEventListener('click',e=>{if(!$('copies').contains(e.target))$('copies').open=false});
+window.addEventListener('storage',e=>{if(e.key!==key||transaction||pendingMarks.size)return;try{replaceMarks(e.newValue?unpack(e.newValue):new Uint8Array(cells.length));undoStack.length=redoStack.length=0;$('saveState').textContent=e.newValue?'Отметки сохранены на устройстве':'Отметок пока нет';refresh()}catch{}});
+function saveBeforeLeaving(){finishStroke();persist();saveView()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveBeforeLeaving()});
+window.addEventListener('pagehide',saveBeforeLeaving);new ResizeObserver(resize).observe(canvas.parentElement);resize();refresh();
+
+
+</script></body></html>
