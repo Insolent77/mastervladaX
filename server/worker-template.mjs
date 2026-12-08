@@ -42,10 +42,23 @@ async function login(req,env){
  await env.BUCKET.put('session/'+token,JSON.stringify({until:Date.now()+age*1000,pin:await digest(env.CANVAS_PIN)}));
  return reply(null,303,{location:'/', 'set-cookie':'__Host-vlada='+token+'; Path=/; Max-Age='+age+'; Secure; HttpOnly; SameSite=Lax'})
 }
-async function sync(req,env){
+async function ipadLink(env){
+ const {value}=await readObject(env.BUCKET,SLOT),snap=value||startState();
+ if(!env.IPAD_BOX_KEY)return json({error:'not configured'},503);
+ const salt=Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
+ const mask=new Uint8Array(await crypto.subtle.digest('SHA-512',new TextEncoder().encode('VLADA9.'+salt+'.'+env.CANVAS_PIN)));
+ const secret=atob(env.IPAD_BOX_KEY),wrap=btoa(Array.from(secret,(v,i)=>String.fromCharCode(v.charCodeAt(0)^mask[i])).join(''));
+ return json({s:salt,w:wrap,b:snap.bits,r:snap.revision,a:Object.fromEntries(Object.entries(snap.clients).filter(([id])=>id.startsWith('9bad0009-')))})
+}
+async function sync(req,env,legacy=false){
  const payload=JSON.parse(await readLimited(req,900000));
- const {device,rows}=payload;
- if(typeof device!=='string'||!/^[a-f0-9-]{36}$/.test(device)||!Array.isArray(rows)||rows.length>48)return json({error:'format'},400);
+ const device=payload.device;let rows=payload.rows;
+ if(legacy){
+  if(typeof device!=='string'||!device.startsWith('9bad0009-')||!Array.isArray(payload.changes)||payload.changes.length>36624||
+     payload.changes.some(v=>!Array.isArray(v)||v.length!==2))return json({error:'format'},400);
+  rows=payload.changes.map(([seq,v])=>({seq,ops:[v]}))
+ }
+ if(typeof device!=='string'||!/^[a-f0-9-]{36}$/.test(device)||!Array.isArray(rows)||rows.length>(legacy?36624:48))return json({error:'format'},400);
  let last=0,count=0;
  for(const row of rows){
   if(!row||!Number.isSafeInteger(row.seq)||row.seq<=last||!Array.isArray(row.ops)||!row.ops.length)return json({error:'sequence'},400);
@@ -74,9 +87,10 @@ export default {async fetch(req,env){
   if(url.pathname==='/'&&req.method==='GET'){
     return page(await session(req,env)?PAGE:LOGIN)
   }
-  if(url.pathname==='/api/sync'&&req.method==='POST'){
+  if(['/api/sync','/api/ipad-pair','/api/ipad-merge'].includes(url.pathname)&&req.method==='POST'){
     if(!await session(req,env))return json({error:'login'},401);
-    return await sync(req,env)
+    if(url.pathname==='/api/ipad-pair')return await ipadLink(env);
+    return await sync(req,env,url.pathname==='/api/ipad-merge')
   }
   return reply('',404)
  }catch(e){if(e instanceof SyntaxError)return json({error:'format'},400);if(e instanceof RangeError)return json({error:'too large'},413);return json({error:'temporarily unavailable'},503)}

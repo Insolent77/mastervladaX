@@ -53,3 +53,41 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleSy
 setInterval(()=>{if(!document.hidden)syncCloud()},10000);
 scheduleSync();
 
+
+
+const ipadInfo=$('ipadInfo');
+$('ipadTransfer').onclick=()=>{$('copies').open=false;$('ipadDialog').showModal()};
+async function ipadPost(endpoint,payload){
+ const r=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
+ if(!r.ok)throw Error(r.status===401?'Снова войдите в полотно.':r.status===400?'Не удалось прочитать код с iPad.':'Сервер недоступен. Повторите позже.');
+ return r.json()
+}
+async function waitForLocalQueue(){
+ finishStroke();await writeChain;if(queueError)throw Error('Сначала сохраните локальные отметки в резервной копии.');
+ for(let n=0;n<40;n++){if(!(await readQueue()).length)return;if(!cloudActive)await syncCloud();await new Promise(r=>setTimeout(r,150))}
+ throw Error('Дождитесь сообщения о синхронизации, затем попробуйте ещё раз.')
+}
+let ipadPackage=null;
+$('pairIpad').onclick=async()=>{
+ $('pairIpad').disabled=true;ipadInfo.textContent='Подготовка…';
+ try{
+  await waitForLocalQueue();const card=await ipadPost('/api/ipad-pair',{});
+  // Omit trailing zero bytes so a new canvas has a short share link.
+  card.b=btoa(atob(card.b).replace(/\x00+$/,''));
+  ipadPackage='V9P.'+btoa(JSON.stringify(card)).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
+  $('pairUrl').value='https://insolent77.github.io/mastervladaX/ipad/#'+ipadPackage;
+  $('pairResult').hidden=false;ipadInfo.textContent='Эта ссылка открывает личную копию схемы. Передайте её Владе вместе с обычным кодом доступа.';
+ }catch(e){ipadInfo.textContent=e.message}finally{$('pairIpad').disabled=false}
+};
+$('copyPair').onclick=async()=>{try{await navigator.clipboard.writeText($('pairUrl').value);ipadInfo.textContent='Ссылка скопирована.'}catch{$('pairUrl').select();ipadInfo.textContent='Скопируйте выделенную ссылку.'}};
+$('filePair').onclick=()=>{if(!ipadPackage)return;const u=URL.createObjectURL(new Blob([ipadPackage],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download='vlada-ipad.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$('mergeIpad').onclick=async()=>{
+ $('mergeIpad').disabled=true;
+ try{
+  const v=$('ipadChanges').value.trim().replace(/\s+/g,'');if(!v.startsWith('V9D.')||v.length>1500000)throw Error('Скопируйте весь код изменений с iPad.');
+  let patch;try{patch=JSON.parse(atob(v.slice(4)))}catch{throw Error('Код скопирован не полностью.')}
+  await waitForLocalQueue();await ipadPost('/api/ipad-merge',patch);await syncCloud();
+  ipadInfo.textContent='Изменения приняты сервером. Для обновления iPad создайте новую личную ссылку.';$('ipadChanges').value='';
+ }catch(e){ipadInfo.textContent=e.message}finally{$('mergeIpad').disabled=false}
+};
+
