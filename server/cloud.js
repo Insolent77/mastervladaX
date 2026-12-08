@@ -1,4 +1,4 @@
-﻿const cloudLabel=$('cloudState');
+const cloudLabel=$('cloudState');
 let dbReady,cloudActive=false,again=false,editEpoch=0,writeChain=Promise.resolve(),queueError=false,closeTimer;
 function dbCall(mode,fn){
  return dbReady.then(db=>new Promise((resolve,reject)=>{
@@ -91,3 +91,15 @@ $('mergeIpad').onclick=async()=>{
  }catch(e){ipadInfo.textContent=e.message}finally{$('mergeIpad').disabled=false}
 };
 
+
+$('getShort').onclick=async()=>{
+ const code=$('shortInput').value.trim();if(!/^[0-9]{3}$/.test(code)){ipadInfo.textContent='Введите все три цифры с экрана iPad.';return}
+ $('getShort').disabled=true;ipadInfo.textContent='Получаем отметки…';
+ try{
+  await waitForLocalQueue();
+  const r=await fetch('/api/ipad-code',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({code}),signal:AbortSignal.timeout(45000)});
+  if(!r.ok)throw Error(r.status===404?'Код не найден или истёк. Проверьте цифры или получите новый код на iPad.':r.status===409?'Код совпал с другой передачей. Получите новый код на iPad.':r.status===401?'Снова войдите в полотно.':'Не удалось получить изменения. Повторите ещё раз.');
+  await syncCloud();$('shortInput').value='';ipadInfo.textContent='Отметки с iPad приняты сервером.';
+ }catch(e){ipadInfo.textContent=e.name==='TimeoutError'?'Нет ответа от сервиса. Попробуйте ещё раз.':e.message}finally{$('getShort').disabled=false}
+};
+$('shortInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('getShort').click()}};

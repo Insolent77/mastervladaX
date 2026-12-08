@@ -1,4 +1,5 @@
-﻿const PAGE = __PAGE__;
+/*__SHORT_MODULE__*/
+const PAGE = __PAGE__;
 const LOGIN = __LOGIN__;
 const MASK = atob(JSON.parse(PAGE.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/)[1]).cells);
 const SLOT = "canvas/v1";
@@ -50,8 +51,8 @@ async function ipadLink(env){
  const secret=atob(env.IPAD_BOX_KEY),wrap=btoa(Array.from(secret,(v,i)=>String.fromCharCode(v.charCodeAt(0)^mask[i])).join(''));
  return json({s:salt,w:wrap,b:snap.bits,r:snap.revision,a:Object.fromEntries(Object.entries(snap.clients).filter(([id])=>id.startsWith('9bad0009-')))})
 }
-async function sync(req,env,legacy=false){
- const payload=JSON.parse(await readLimited(req,900000));
+async function sync(req,env,legacy=false,packet=null){
+ const payload=packet || JSON.parse(await readLimited(req,900000));
  const device=payload.device;let rows=payload.rows;
  if(legacy){
   if(typeof device!=='string'||!device.startsWith('9bad0009-')||!Array.isArray(payload.changes)||payload.changes.length>36624||
@@ -87,9 +88,15 @@ export default {async fetch(req,env){
   if(url.pathname==='/'&&req.method==='GET'){
     return page(await session(req,env)?PAGE:LOGIN)
   }
-  if(['/api/sync','/api/ipad-pair','/api/ipad-merge'].includes(url.pathname)&&req.method==='POST'){
+  if(['/api/sync','/api/ipad-pair','/api/ipad-merge','/api/ipad-code'].includes(url.pathname)&&req.method==='POST'){
     if(!await session(req,env))return json({error:'login'},401);
     if(url.pathname==='/api/ipad-pair')return await ipadLink(env);
+    if(url.pathname==='/api/ipad-code'){
+     const {code}=JSON.parse(await readLimited(req,100));if(typeof code!=='string'||!/^\d{3}$/.test(code))return json({error:'format'},400);
+     let data;try{data=await receiveShort(code,env)}catch{return json({error:'relay'},502)}
+     if(data.error)return json(data,data.error==='missing'?404:data.error==='collision'?409:400);
+     return await sync(req,env,true,data.patch)
+    }
     return await sync(req,env,url.pathname==='/api/ipad-merge')
   }
   return reply('',404)

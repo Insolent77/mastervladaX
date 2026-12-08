@@ -1,6 +1,7 @@
-﻿(function () {
+(function () {
 'use strict';
 var N=216, length=N*N, prefix='vlada.ipad9.v1.', $=function(id){return document.getElementById(id);};
+var transferKey,shortBusy=false;
 var card, incoming, cachedCard, state, chart, colors, marks, completed, box, storageOK=true, history=[],activeColor=-1;
 var canvas=$('canvas'), ctx=canvas.getContext('2d'), mini=document.createElement('canvas'), mc=mini.getContext('2d');
 var width=1,height=1,zoom=1,minimum=1,cx=108,cy=108,quarter=-1,picker=false,dragMode=false,gesture=null,frame=0,dirty=true,last=null;
@@ -36,6 +37,7 @@ function openChart(v,encrypted,pin){
  for(i=0;i<32;i++)wrap[i]^=mask[i];
  var plain=nacl.secretbox.open(encrypted.subarray(24),encrypted.subarray(0,24),wrap);
  if(!plain)throw Error('Код не подошёл. Используйте код, действовавший при создании личной ссылки.');
+ transferKey=ShortProtocol.key(wrap);
  var data=JSON.parse(decodeURIComponent(escape(binary(plain))));
  chart=bytes(atob(data.cells));colors=data.palette;if(chart.length!==length||colors.length!==40)throw Error('Неполная схема.');
  state=JSON.parse(read('changes')||'null')||newState();
@@ -111,7 +113,18 @@ canvas.addEventListener('touchend',function(e){e.preventDefault();if(gesture&&!g
 canvas.addEventListener('touchcancel',function(){gesture=null;},false);
 canvas.onmousedown=function(e){if(e.button===0){startOne(pos(e));e.preventDefault();}};window.addEventListener('mousemove',function(e){if(gesture&&!gesture.pinch)moveOne(pos(e));},false);
 window.addEventListener('mouseup',function(e){if(gesture&&!gesture.pinch&&!gesture.move&&!dragMode){var p=pos(e);tap(p.x,p.y);}gesture=null;},false);
-$('handoff').onclick=function(){var edits=[],key,item;for(key in state.edits)if(Object.prototype.hasOwnProperty.call(state.edits,key)){item=state.edits[key];edits.push([item[0],(Number(key)+1)*(item[1]?1:-1)]);}edits.sort(function(a,b){return a[0]-b[0];});$('code').value='V9D.'+btoa(JSON.stringify({device:state.device,changes:edits}));$('transfer').hidden=false;$('transfer').scrollIntoView();};
+function collectChanges(){var edits=[],key,item;for(key in state.edits)if(Object.prototype.hasOwnProperty.call(state.edits,key)){item=state.edits[key];edits.push([item[0],(Number(key)+1)*(item[1]?1:-1)]);}edits.sort(function(a,b){return a[0]-b[0];});return {device:state.device,changes:edits};}
+$('handoff').onclick=function(){if(!shortBusy){$('digits').textContent='';$('shortInfo').textContent='';} $('manual').hidden=true;var patch=collectChanges();$('code').value='V9D.'+btoa(JSON.stringify(patch));$('transfer').hidden=false;$('transfer').scrollIntoView();};
+$('makeShort').onclick=function(){
+ if(shortBusy)return;var patch=collectChanges();
+ $('digits').textContent='';if(!patch.changes.length){$('shortInfo').textContent='Новых отметок для передачи нет.';return;}
+ shortBusy=true;$('makeShort').disabled=true;$('shortInfo').textContent='Отправляем зашифрованные изменения…';
+ publishShort(transferKey,patch,function(err,code){shortBusy=false;$('makeShort').disabled=false;
+ if(err){$('shortInfo').textContent=err.message;return;}
+ $('digits').textContent=code;$('shortInfo').textContent='Введите эти три цифры на основном сайте в течение 20 минут.';
+ });
+};
+$('showManual').onclick=function(){$('manual').hidden=!$('manual').hidden;};
 $('copy').onclick=function(){var t=$('code');t.focus();t.select();t.setSelectionRange(0,t.value.length);try{document.execCommand('copy');}catch(e){}};
 $('done').onclick=function(){$('transfer').hidden=true;};
 window.addEventListener('resize',resize,false);
