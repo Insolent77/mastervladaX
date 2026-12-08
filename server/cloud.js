@@ -92,13 +92,31 @@ $('mergeIpad').onclick=async()=>{
 };
 
 
+async function getEnvelope(topic){
+ if(!/^vh1-[0-9a-f]{48}$/.test(topic))throw Error('Не удалось подготовить передачу.');
+ async function readRelay(url,max){
+  const res=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(24000)});
+  if(!res.ok)throw Error('Сервис передачи временно недоступен. Попробуйте ещё раз.');
+  const reader=res.body.getReader(),dec=new TextDecoder();let size=0,text='';
+  for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>max){await reader.cancel();throw Error('Слишком большой пакет.')}text+=dec.decode(value,{stream:true})}
+  return text+dec.decode()
+ }
+ const origin='https://ntfy.sh',lines=(await readRelay(origin+'/'+topic+'/json?poll=1&since=20m',64000)).trim();
+ const events=lines?lines.split('\n').map(s=>JSON.parse(s)).filter(e=>e.event==='message'&&e.topic===topic):[];
+ if(!events.length)throw Error('Код не найден или истёк. Проверьте цифры или получите новый код на iPad.');
+ if(events.length!==1)throw Error('Код совпал с другой передачей. Получите новый код на iPad.');
+ const e=events[0];if(!e.attachment)return e.message;
+ const u=new URL(e.attachment.url);
+ if(u.origin!==origin||!/^\/file\/[a-zA-Z0-9._-]+$/.test(u.pathname)||u.search||u.hash||u.username||u.password||e.attachment.size>1300000)throw Error('Некорректное вложение.');
+ return readRelay(u.href,1300000)
+}
 $('getShort').onclick=async()=>{
  const code=$('shortInput').value.trim();if(!/^[0-9]{3}$/.test(code)){ipadInfo.textContent='Введите все три цифры с экрана iPad.';return}
  $('getShort').disabled=true;ipadInfo.textContent='Получаем отметки…';
  try{
   await waitForLocalQueue();
-  const r=await fetch('/api/ipad-code',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({code}),signal:AbortSignal.timeout(45000)});
-  if(!r.ok)throw Error(r.status===404?'Код не найден или истёк. Проверьте цифры или получите новый код на iPad.':r.status===409?'Код совпал с другой передачей. Получите новый код на iPad.':r.status===401?'Снова войдите в полотно.':'Не удалось получить изменения. Повторите ещё раз.');
+  const lookup=await ipadPost('/api/ipad-code',{code}),box=await getEnvelope(lookup.topic);
+  await ipadPost('/api/ipad-code',{code,box});
   await syncCloud();$('shortInput').value='';ipadInfo.textContent='Отметки с iPad приняты сервером.';
  }catch(e){ipadInfo.textContent=e.name==='TimeoutError'?'Нет ответа от сервиса. Попробуйте ещё раз.':e.message}finally{$('getShort').disabled=false}
 };

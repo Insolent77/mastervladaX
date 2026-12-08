@@ -92,10 +92,11 @@ export default {async fetch(req,env){
     if(!await session(req,env))return json({error:'login'},401);
     if(url.pathname==='/api/ipad-pair')return await ipadLink(env);
     if(url.pathname==='/api/ipad-code'){
-     const {code}=JSON.parse(await readLimited(req,100));if(typeof code!=='string'||!/^\d{3}$/.test(code))return json({error:'format'},400);
-     let data;try{data=await receiveShort(code,env)}catch{return json({error:'relay'},502)}
-     if(data.error)return json(data,data.error==='missing'?404:data.error==='collision'?409:400);
-     return await sync(req,env,true,data.patch)
+     const {code,box}=JSON.parse(await readLimited(req,1350000));if(typeof code!=='string'||!/^\d{3}$/.test(code))return json({error:'format'},400);
+     const k=ShortProtocol.key(Uint8Array.from(atob(env.IPAD_BOX_KEY),c=>c.charCodeAt(0)));
+     if(box===undefined)return json({topic:ShortProtocol.topic(k,code)});
+     let patch;try{patch=ShortProtocol.open(k,code,box)}catch{return json({error:'format'},400)}
+     return await sync(req,env,true,patch)
     }
     return await sync(req,env,url.pathname==='/api/ipad-merge')
   }
