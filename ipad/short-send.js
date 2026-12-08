@@ -12,7 +12,7 @@ function publishShort(k,patch,done){
   var code=('00'+(n%1000)).slice(-3),path=base+ShortProtocol.topic(k,code);
   xhr('GET',path+'/json?poll=1&since=22m',null,function(e,body){
    if(e){done(e);return;}if(body.trim()){choose();return;}
-   var msg=ShortProtocol.seal(k,code,patch);
+   var msg=JSON.stringify({code:code,patch:patch});
    xhr('POST',path+'?firebase=no'+(msg.length>3900?'&filename=transfer.txt':''),msg,function(err,response){
     if(err){done(err);return;}
     try{var receipt=JSON.parse(response);if(receipt.event!=='message'||!(receipt.message===msg||receipt.attachment))throw Error();}catch(ex){done(Error('Сервис не подтвердил передачу.'));return;}

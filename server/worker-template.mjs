@@ -95,7 +95,15 @@ export default {async fetch(req,env){
      const {code,box}=JSON.parse(await readLimited(req,1350000));if(typeof code!=='string'||!/^\d{3}$/.test(code))return json({error:'format'},400);
      const k=ShortProtocol.key(Uint8Array.from(atob(env.IPAD_BOX_KEY),c=>c.charCodeAt(0)));
      if(box===undefined)return json({topic:ShortProtocol.topic(k,code)});
-     let patch;try{patch=ShortProtocol.open(k,code,box)}catch{return json({error:'format'},400)}
+     if(typeof box!=='string'||box.length>1300000)return json({error:'format'},400);
+     let patch;
+     if(box.startsWith('V9S.')){
+      try{patch=ShortProtocol.open(k,code,box)}catch{return json({error:'format'},400)}
+     }else{
+      const packet=JSON.parse(box);
+      if(!packet||packet.code!==code||!packet.patch||typeof packet.patch!=='object')return json({error:'format'},400);
+      patch=packet.patch;
+     }
      return await sync(req,env,true,patch)
     }
     return await sync(req,env,url.pathname==='/api/ipad-merge')

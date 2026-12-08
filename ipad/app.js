@@ -1,7 +1,7 @@
 (function () {
 'use strict';
 var N=216, length=N*N, prefix='vlada.ipad9.v1.', $=function(id){return document.getElementById(id);};
-var transferKey,shortBusy=false;
+var transferKey,shortBusy=false,lastShort=null;
 var card, incoming, cachedCard, state, chart, colors, marks, completed, box, storageOK=true, history=[],activeColor=-1;
 var canvas=$('canvas'), ctx=canvas.getContext('2d'), mini=document.createElement('canvas'), mc=mini.getContext('2d');
 var width=1,height=1,zoom=1,minimum=1,cx=108,cy=108,quarter=-1,picker=false,dragMode=false,gesture=null,frame=0,dirty=true,last=null;
@@ -114,17 +114,26 @@ canvas.addEventListener('touchcancel',function(){gesture=null;},false);
 canvas.onmousedown=function(e){if(e.button===0){startOne(pos(e));e.preventDefault();}};window.addEventListener('mousemove',function(e){if(gesture&&!gesture.pinch)moveOne(pos(e));},false);
 window.addEventListener('mouseup',function(e){if(gesture&&!gesture.pinch&&!gesture.move&&!dragMode){var p=pos(e);tap(p.x,p.y);}gesture=null;},false);
 function collectChanges(){var edits=[],key,item;for(key in state.edits)if(Object.prototype.hasOwnProperty.call(state.edits,key)){item=state.edits[key];edits.push([item[0],(Number(key)+1)*(item[1]?1:-1)]);}edits.sort(function(a,b){return a[0]-b[0];});return {device:state.device,changes:edits};}
-$('handoff').onclick=function(){if(!shortBusy){$('digits').textContent='';$('shortInfo').textContent='';} $('manual').hidden=true;var patch=collectChanges();$('code').value='V9D.'+btoa(JSON.stringify(patch));$('transfer').hidden=false;$('transfer').scrollIntoView();};
-$('makeShort').onclick=function(){
- if(shortBusy)return;var patch=collectChanges();
+$('handoff').onclick=function(){
+ $('manual').hidden=true;$('transfer').hidden=false;$('transfer').scrollIntoView();
+ if(lastShort && lastShort.seq===state.seq && Date.now()<lastShort.expires)return;
+ requestShort();
+};
+function requestShort(){
+ if(shortBusy)return;var patch=collectChanges(),sentSeq=state.seq,started=Date.now();lastShort=null;
  $('digits').textContent='';if(!patch.changes.length){$('shortInfo').textContent='Новых отметок для передачи нет.';return;}
- shortBusy=true;$('makeShort').disabled=true;$('shortInfo').textContent='Отправляем зашифрованные изменения…';
+ shortBusy=true;$('makeShort').disabled=true;$('shortInfo').textContent='Получаем три цифры…';
  publishShort(transferKey,patch,function(err,code){shortBusy=false;$('makeShort').disabled=false;
  if(err){$('shortInfo').textContent=err.message;return;}
+ lastShort={seq:sentSeq,expires:started+20*60*1000};
  $('digits').textContent=code;$('shortInfo').textContent='Введите эти три цифры на основном сайте в течение 20 минут.';
  });
+}
+$('makeShort').onclick=requestShort;
+$('showManual').onclick=function(){
+ $('manual').hidden=!$('manual').hidden;
+ if(!$('manual').hidden)$('code').value='V9D.'+btoa(JSON.stringify(collectChanges()));
 };
-$('showManual').onclick=function(){$('manual').hidden=!$('manual').hidden;};
 $('copy').onclick=function(){var t=$('code');t.focus();t.select();t.setSelectionRange(0,t.value.length);try{document.execCommand('copy');}catch(e){}};
 $('done').onclick=function(){$('transfer').hidden=true;};
 window.addEventListener('resize',resize,false);
