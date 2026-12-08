@@ -16,7 +16,18 @@ function publishShort(k,patch,done){
    xhr('POST',path+'?firebase=no'+(msg.length>3900?'&filename=transfer.txt':''),msg,function(err,response){
     if(err){done(err);return;}
     try{var receipt=JSON.parse(response);if(receipt.event!=='message'||!(receipt.message===msg||receipt.attachment))throw Error();}catch(ex){done(Error('Сервис не подтвердил передачу.'));return;}
-    done(null,code);
+    // The relay can acknowledge a publish before its polling cache is ready.
+    function confirm(round){
+     xhr('GET',path+'/json?poll=1&since=22m&v='+new Date().getTime(),null,function(readError,lines){
+      var list=[];if(!readError){try{list=lines.trim()?lines.trim().split('\n').map(function(line){return JSON.parse(line);}):[];}catch(parseError){}}
+      if(list.some(function(item){return item.id===receipt.id;})){
+       if(list.length>1){choose();return;}done(null,code);return;
+      }
+      if(round>=7){done(Error('Сервис пока не подтвердил доступность кода. Отметки сохранены. Повторите ещё раз.'));return;}
+      setTimeout(function(){confirm(round+1);},Math.min(3500,550*(round+1)));
+     });
+    }
+    confirm(0);
    });
   });
  }
